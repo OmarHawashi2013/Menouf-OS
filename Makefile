@@ -6,9 +6,11 @@ all: run
 run:
 	nasm src/boot/boot.asm -f bin -o build/boot.bin
 	nasm src/kernel/kernel.asm -f bin -o build/kernel.bin
-	cat build/boot.bin build/kernel.bin > build/os.bin
-	qemu-system-x86_64 -drive format=raw,file=build/os.bin
+	cat build/boot.bin build/kernel.bin > drive.img
+	qemu-system-x86_64 -drive format=raw,file=drive.img
 
+mkdrive:
+	qemu-img create -f raw drive.img 10M
 
 clean:
 	rm build/boot.bin

@@ -58,6 +58,20 @@ puts:
 	pop si
 	ret
 
+read_disk_error:
+	mov si, fail_disk
+	call puts
+	jmp wait_key_and_reboot
+
+wait_key_and_reboot:
+	mov ah, 0
+	int 0x16
+	jmp 0xfff0:0
+
+.read_disk_halt:
+	cli
+	hlt
+
 
 
 main:
@@ -72,10 +86,20 @@ main:
 	mov sp, 0x7c00
 
 
-
 	mov si, hello
 	call puts
+	
 
+
+	mov [ebr_dn], dl
+	
+	mov ax, 1
+	mov cl, 1
+	mov bx, 0x7e00
+	call read_disk
+
+
+	
 
 	hlt
 
@@ -84,7 +108,88 @@ main:
 
 
 
+
+lba_to_chs:
+	push ax
+	push dx
+
+	xor dx, dx
+	div word [bdb_spt]
+	
+	inc dx
+	mov cx, dx
+	
+	xor dx, dx
+	div word [bdb_heads]
+
+	mov dh, dl
+	mov ch, al
+	shl ah, 6
+	or cl, ah
+
+	pop ax
+	mov dl, al
+	pop ax
+	ret
+
+
+read_disk:
+
+	push ax
+	push bx
+	push cx
+	push dx
+	push di
+
+	push cx
+	call lba_to_chs
+	pop ax
+
+	mov ah, 0x02
+	mov di, 3
+
+.retry:
+	pusha
+	stc
+	int 0x13
+	jnc disk_done
+	popa
+	call disk_reset
+
+	dec di
+	test di, di
+
+	jnz .retry
+
+fail:
+	jmp read_disk_error
+
+
+disk_done:
+	popa
+
+	push di
+	push dx
+	push cx
+	push bx
+	push ax
+
+	ret
+
+
+
+disk_reset:
+	pusha
+	mov ah, 0
+	int 0x13
+	jc read_disk_error
+	popa
+	ret
+
+
+
 hello: db "Welecome to Menouf OS.", endl, 0
+fail_disk: db "Failed To Read The disk", endl, 0
 
 
 
