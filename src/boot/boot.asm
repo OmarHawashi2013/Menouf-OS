@@ -167,13 +167,6 @@ fail:
 
 disk_done:
 	popa
-
-	push di
-	push dx
-	push cx
-	push bx
-	push ax
-
 	ret
 
 
