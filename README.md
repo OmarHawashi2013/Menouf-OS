@@ -1,2 +1,2 @@
-# Menouf-OS (In Development)
+# Menouf-OS (Stopped)
 A OS made with assembely
